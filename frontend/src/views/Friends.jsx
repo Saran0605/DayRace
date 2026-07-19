@@ -27,14 +27,25 @@ export default function Friends({ apiBase }) {
     }
   };
 
-  const handleSearch = async (e) => {
-    e.preventDefault();
-    if (!searchQuery.trim()) return;
+  useEffect(() => {
+    if (!searchQuery.trim()) {
+      setSearchResults([]);
+      setMessage('');
+      return;
+    }
 
+    const timer = setTimeout(() => {
+      triggerSearch(searchQuery);
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  const triggerSearch = async (query) => {
     setIsSearching(true);
     setMessage('');
     try {
-      const res = await axios.get(`${apiBase}/user/search?username=${searchQuery}`);
+      const res = await axios.get(`${apiBase}/user/search?username=${query}`);
       setSearchResults(res.data);
       if (res.data.length === 0) {
         setMessage('No users found with that username.');
@@ -45,6 +56,12 @@ export default function Friends({ apiBase }) {
     } finally {
       setIsSearching(false);
     }
+  };
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+    triggerSearch(searchQuery);
   };
 
   const handleAddFriend = async (friendId) => {
@@ -130,7 +147,9 @@ export default function Friends({ apiBase }) {
           </h3>
 
           <form onSubmit={handleSearch} className="flex space-x-2">
+            <label htmlFor="friend-search-input" className="sr-only">Search friends by username</label>
             <input
+              id="friend-search-input"
               type="text"
               required
               value={searchQuery}

@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function Mascot({ state = 'idle', size = 150, className = '' }) {
+const Mascot = React.memo(function Mascot({ state = 'idle', size = 150, className = '' }) {
   // Determine gradient / face theme based on state
   let primaryColor = 'from-brand-purple-500 to-brand-orange-500';
   let faceColor = 'bg-brand-dark-900';
@@ -97,7 +97,12 @@ export default function Mascot({ state = 'idle', size = 150, className = '' }) {
   };
 
   return (
-    <div className={`relative flex flex-col items-center select-none ${className}`} style={{ width: size, height: size }}>
+    <div 
+      role="img" 
+      aria-label={`Glow productivity companion - state: ${state}`}
+      className={`relative flex flex-col items-center select-none ${className}`} 
+      style={{ width: size, height: size }}
+    >
       {/* Outer Floating Orb Shadow */}
       <div className="absolute bottom-1 w-3/4 h-2 bg-black/40 rounded-full blur-[4px] animate-pulse-slow"></div>
 
@@ -136,4 +141,6 @@ export default function Mascot({ state = 'idle', size = 150, className = '' }) {
       </div>
     </div>
   );
-}
+});
+
+export default Mascot;

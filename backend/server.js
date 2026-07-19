@@ -32,18 +32,23 @@ app.get('/health', (req, res) => {
 
 // Database connection
 const mongoUri = process.env.MONGODB_URI;
-if (!mongoUri) {
-  console.error('CRITICAL: MONGODB_URI is not defined in .env file!');
-} else {
-  mongoose.connect(mongoUri)
-    .then(() => {
-      console.log('Successfully connected to MongoDB Atlas/Local.');
-      app.listen(PORT, () => {
-        console.log(`Server is running on port ${PORT}`);
+
+if (process.env.NODE_ENV !== 'test') {
+  if (!mongoUri) {
+    console.error('CRITICAL: MONGODB_URI is not defined in .env file!');
+  } else {
+    mongoose.connect(mongoUri)
+      .then(() => {
+        console.log('Successfully connected to MongoDB Atlas/Local.');
+        app.listen(PORT, () => {
+          console.log(`Server is running on port ${PORT}`);
+        });
+      })
+      .catch((err) => {
+        console.error('Error connecting to MongoDB:', err);
+        process.exit(1);
       });
-    })
-    .catch((err) => {
-      console.error('Error connecting to MongoDB:', err);
-      process.exit(1);
-    });
+  }
 }
+
+export default app;

@@ -3,6 +3,78 @@ import axios from 'axios';
 import Mascot from './Mascot';
 import { Play, Plus, Trash2, Globe, Clock, Sparkles, CheckCircle2, XCircle, AlertCircle, Award, Trophy } from 'lucide-react';
 
+const TaskListItem = React.memo(function TaskListItem({ task, onStartTask }) {
+  const isActive = task.status === 'active';
+  const isPending = task.status === 'pending';
+  const isDone = task.status === 'done';
+  const isFailed = task.status === 'failed';
+
+  return (
+    <div
+      className={`border rounded-2xl p-5 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 ${
+        isActive 
+          ? 'bg-brand-purple-600/10 border-brand-purple-500/40 shadow-lg shadow-brand-purple-500/5' 
+          : isDone 
+            ? 'bg-green-950/5 border-green-500/20 opacity-90' 
+            : isFailed 
+              ? 'bg-red-950/5 border-red-500/20 opacity-80' 
+              : 'bg-brand-dark-900 border-slate-800 hover:border-slate-700'
+      }`}
+    >
+      <div className="space-y-2 flex-1">
+        <div className="flex items-center space-x-3">
+          <h4 className={`font-bold text-lg ${isDone ? 'line-through text-slate-500' : 'text-slate-100'}`}>
+            {task.taskName}
+          </h4>
+          
+          {isDone && <span className="bg-green-500/10 text-green-400 border border-green-500/20 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">Completed</span>}
+          {isFailed && <span className="bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">Failed</span>}
+          {isActive && <span className="bg-brand-purple-500/20 text-brand-purple-400 border border-brand-purple-500/30 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider animate-pulse">Running</span>}
+        </div>
+
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-slate-400 text-xs font-medium">
+          <span className="flex items-center space-x-1.5">
+            <Clock className="w-3.5 h-3.5" />
+            <span>{task.startTime} ({task.duration} min)</span>
+          </span>
+          
+          {task.links && task.links.length > 0 && (
+            <span className="flex items-center space-x-1.5">
+              <Globe className="w-3.5 h-3.5" />
+              <span>{task.links.length} Link{task.links.length > 1 ? 's' : ''} locked</span>
+            </span>
+          )}
+
+          {task.distractionStrikes > 0 && (
+            <span className="flex items-center space-x-1 text-amber-500 font-bold">
+              <AlertCircle className="w-3.5 h-3.5" />
+              <span>{task.distractionStrikes} Strike{task.distractionStrikes > 1 ? 's' : ''}</span>
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3">
+        {isPending && (
+          <button
+            onClick={() => onStartTask(task.taskId)}
+            className="px-5 py-2.5 bg-brand-purple-600 hover:bg-brand-purple-500 text-white font-bold rounded-xl transition-all shadow-md flex items-center space-x-2 active:scale-95 text-sm"
+          >
+            <Play className="w-4 h-4 fill-white" />
+            <span>Start Focus</span>
+          </button>
+        )}
+        
+        {isActive && (
+          <span className="px-4 py-2 bg-brand-orange-500/10 border border-brand-orange-500/20 text-brand-orange-400 rounded-xl text-xs font-bold animate-pulse">
+            Running in Widget
+          </span>
+        )}
+      </div>
+    </div>
+  );
+});
+
 export default function Dashboard({ todayDay, dayStarted, onDayStarted, onEnterFocus, apiBase }) {
   // Helper to get local time string "HH:MM"
   const getCurrentTimeStr = (offsetMinutes = 0) => {
@@ -803,78 +875,13 @@ export default function Dashboard({ todayDay, dayStarted, onDayStarted, onEnterF
             </div>
             
             <div className="grid grid-cols-1 gap-4">
-              {tasks.map((task) => {
-                const isActive = task.status === 'active';
-                const isPending = task.status === 'pending';
-                const isDone = task.status === 'done';
-                const isFailed = task.status === 'failed';
-
-                return (
-                  <div
-                    key={task.taskId}
-                    className={`border rounded-2xl p-5 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 ${
-                      isActive 
-                        ? 'bg-brand-purple-600/10 border-brand-purple-500/40 shadow-lg shadow-brand-purple-500/5' 
-                        : isDone 
-                          ? 'bg-green-950/5 border-green-500/20 opacity-90' 
-                          : isFailed 
-                            ? 'bg-red-950/5 border-red-500/20 opacity-80' 
-                            : 'bg-brand-dark-900 border-slate-800 hover:border-slate-700'
-                    }`}
-                  >
-                    <div className="space-y-2 flex-1">
-                      <div className="flex items-center space-x-3">
-                        <h4 className={`font-bold text-lg ${isDone ? 'line-through text-slate-500' : 'text-slate-100'}`}>
-                          {task.taskName}
-                        </h4>
-                        
-                        {isDone && <span className="bg-green-500/10 text-green-400 border border-green-500/20 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">Completed</span>}
-                        {isFailed && <span className="bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">Failed</span>}
-                        {isActive && <span className="bg-brand-purple-500/20 text-brand-purple-400 border border-brand-purple-500/30 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider animate-pulse">Running</span>}
-                      </div>
-
-                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-slate-400 text-xs font-medium">
-                        <span className="flex items-center space-x-1.5">
-                          <Clock className="w-3.5 h-3.5" />
-                          <span>{task.startTime} ({task.duration} min)</span>
-                        </span>
-                        
-                        {task.links && task.links.length > 0 && (
-                          <span className="flex items-center space-x-1.5">
-                            <Globe className="w-3.5 h-3.5" />
-                            <span>{task.links.length} Link{task.links.length > 1 ? 's' : ''} locked</span>
-                          </span>
-                        )}
-
-                        {task.distractionStrikes > 0 && (
-                          <span className="flex items-center space-x-1 text-amber-500 font-bold">
-                            <AlertCircle className="w-3.5 h-3.5" />
-                            <span>{task.distractionStrikes} Strike{task.distractionStrikes > 1 ? 's' : ''}</span>
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      {isPending && (
-                        <button
-                          onClick={() => handleStartTask(task.taskId)}
-                          className="px-5 py-2.5 bg-brand-purple-600 hover:bg-brand-purple-500 text-white font-bold rounded-xl transition-all shadow-md flex items-center space-x-2 active:scale-95 text-sm"
-                        >
-                          <Play className="w-4 h-4 fill-white" />
-                          <span>Start Focus</span>
-                        </button>
-                      )}
-                      
-                      {isActive && (
-                        <span className="px-4 py-2 bg-brand-orange-500/10 border border-brand-orange-500/20 text-brand-orange-400 rounded-xl text-xs font-bold animate-pulse">
-                          Running in Widget
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
+              {tasks.map((task) => (
+                <TaskListItem
+                  key={task.taskId}
+                  task={task}
+                  onStartTask={handleStartTask}
+                />
+              ))}
             </div>
           </div>
         )}
@@ -1030,7 +1037,9 @@ export default function Dashboard({ todayDay, dayStarted, onDayStarted, onEnterF
               <p className="text-[11px] text-slate-400">
                 Paste your raw, unstructured plan below (e.g. "code auth at 11:30 for 45m, then review PRs at 1pm, gym at 5pm"). The AI will automatically separate, schedule, and sort the tasks chronologically for you!
               </p>
+              <label htmlFor="ai-raw-text" className="sr-only">Raw schedule text description</label>
               <textarea
+                id="ai-raw-text"
                 value={rawTextInput}
                 onChange={(e) => setRawTextInput(e.target.value)}
                 placeholder="e.g. Code auth at 11:30 for 45m, review PRs at 1pm, gym at 5pm for 1h"
@@ -1075,6 +1084,7 @@ export default function Dashboard({ todayDay, dayStarted, onDayStarted, onEnterF
                         type="button"
                         onClick={() => handleDeleteTaskRow(index)}
                         className="text-slate-500 hover:text-red-400 p-1 rounded-lg transition-colors"
+                        aria-label={`Delete task number ${index + 1}`}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1084,8 +1094,9 @@ export default function Dashboard({ todayDay, dayStarted, onDayStarted, onEnterF
                   {/* Input Fields */}
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                     <div className="md:col-span-6">
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Task Name</label>
+                      <label htmlFor={`wizard-task-name-${index}`} className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Task Name</label>
                       <input
+                        id={`wizard-task-name-${index}`}
                         type="text"
                         required
                         value={row.taskName}
@@ -1096,8 +1107,9 @@ export default function Dashboard({ todayDay, dayStarted, onDayStarted, onEnterF
                     </div>
 
                     <div className="md:col-span-3">
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Start Time</label>
+                      <label htmlFor={`wizard-task-time-${index}`} className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Start Time</label>
                       <input
+                        id={`wizard-task-time-${index}`}
                         type="time"
                         required
                         min={getCurrentTimeStr()}
@@ -1108,8 +1120,9 @@ export default function Dashboard({ todayDay, dayStarted, onDayStarted, onEnterF
                     </div>
 
                     <div className="md:col-span-3">
-                      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Duration (min)</label>
+                      <label htmlFor={`wizard-task-duration-${index}`} className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Duration (min)</label>
                       <input
+                        id={`wizard-task-duration-${index}`}
                         type="number"
                         min="1"
                         max="480"
@@ -1172,8 +1185,9 @@ export default function Dashboard({ todayDay, dayStarted, onDayStarted, onEnterF
             <form onSubmit={handleAddSingleTaskSubmit} className="space-y-4">
               <div className="space-y-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Task Name</label>
+                  <label htmlFor="single-task-name" className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Task Name</label>
                   <input
+                    id="single-task-name"
                     type="text"
                     required
                     value={singleTaskInput.taskName}
@@ -1185,8 +1199,9 @@ export default function Dashboard({ todayDay, dayStarted, onDayStarted, onEnterF
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Start Time</label>
+                    <label htmlFor="single-task-time" className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Start Time</label>
                     <input
+                      id="single-task-time"
                       type="time"
                       required
                       min={getCurrentTimeStr()}
@@ -1197,8 +1212,9 @@ export default function Dashboard({ todayDay, dayStarted, onDayStarted, onEnterF
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Duration (min)</label>
+                    <label htmlFor="single-task-duration" className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Duration (min)</label>
                     <input
+                      id="single-task-duration"
                       type="number"
                       min="1"
                       max="480"

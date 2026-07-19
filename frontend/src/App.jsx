@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import Mascot from './components/Mascot';
 import Dashboard from './components/Dashboard';
-import Profile from './views/Profile';
-import Friends from './views/Friends';
+const Profile = React.lazy(() => import('./views/Profile'));
+const Friends = React.lazy(() => import('./views/Friends'));
 import { LogOut, Trophy, Flame, ShieldAlert, Sparkles } from 'lucide-react';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
@@ -181,8 +181,9 @@ export default function App() {
             <form onSubmit={handleAuthSubmit} className="space-y-4">
               {!isLogin && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Your Name</label>
+                  <label htmlFor="auth-name" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Your Name</label>
                   <input
+                    id="auth-name"
                     type="text"
                     required
                     value={authName}
@@ -194,8 +195,9 @@ export default function App() {
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Email Address</label>
+                <label htmlFor="auth-email" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Email Address</label>
                 <input
+                  id="auth-email"
                   type="email"
                   required
                   value={authEmail}
@@ -206,8 +208,9 @@ export default function App() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Password</label>
+                <label htmlFor="auth-password" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Password</label>
                 <input
+                  id="auth-password"
                   type="password"
                   required
                   value={authPassword}
@@ -263,7 +266,7 @@ export default function App() {
             className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
               currentView === 'dashboard'
                 ? 'bg-gradient-to-r from-brand-purple-600 to-brand-orange-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/40'
+                : 'text-slate-300 hover:text-slate-100 hover:bg-slate-900/40'
             }`}
           >
             Dashboard
@@ -273,7 +276,7 @@ export default function App() {
             className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
               currentView === 'friends'
                 ? 'bg-gradient-to-r from-brand-purple-600 to-brand-orange-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/40'
+                : 'text-slate-300 hover:text-slate-100 hover:bg-slate-900/40'
             }`}
           >
             Friends
@@ -283,7 +286,7 @@ export default function App() {
             className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
               currentView === 'profile'
                 ? 'bg-gradient-to-r from-brand-purple-600 to-brand-orange-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/40'
+                : 'text-slate-300 hover:text-slate-100 hover:bg-slate-900/40'
             }`}
           >
             Profile
@@ -305,6 +308,7 @@ export default function App() {
               onClick={handleLogout}
               className="p-2 bg-slate-800 hover:bg-slate-700 rounded-xl transition-colors text-slate-300 hover:text-red-400"
               title="Log Out"
+              aria-label="Log Out"
             >
               <LogOut className="w-5 h-5" />
             </button>
@@ -314,24 +318,31 @@ export default function App() {
 
       {/* Main Panel Content */}
       <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
-        {currentView === 'dashboard' && (
-          <Dashboard
-            todayDay={todayDay}
-            dayStarted={dayStarted}
-            onDayStarted={fetchTodayData}
-            apiBase={API_BASE}
-          />
-        )}
-        {currentView === 'friends' && (
-          <Friends
-            apiBase={API_BASE}
-          />
-        )}
-        {currentView === 'profile' && (
-          <Profile
-            apiBase={API_BASE}
-          />
-        )}
+        <React.Suspense fallback={
+          <div className="flex-1 flex flex-col items-center justify-center py-12 text-slate-500 text-sm">
+            <div className="w-8 h-8 border-2 border-slate-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+            <span>Loading...</span>
+          </div>
+        }>
+          {currentView === 'dashboard' && (
+            <Dashboard
+              todayDay={todayDay}
+              dayStarted={dayStarted}
+              onDayStarted={fetchTodayData}
+              apiBase={API_BASE}
+            />
+          )}
+          {currentView === 'friends' && (
+            <Friends
+              apiBase={API_BASE}
+            />
+          )}
+          {currentView === 'profile' && (
+            <Profile
+              apiBase={API_BASE}
+            />
+          )}
+        </React.Suspense>
       </main>
     </div>
   );
