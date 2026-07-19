@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-brand-dark-950 text-white min-h-screen antialiased selection:bg-brand-orange-500 selection:text-white;
+  }
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0f172a; 
+}
+::-webkit-scrollbar-thumb {
+  background: #334155; 
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #475569; 
+}
+
+/* Custom Mascot Orbit Animation */
+@keyframes orbit-mascot {
+  from {
+    transform: rotate(0deg) translateX(var(--orbit-radius, 280px)) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateX(var(--orbit-radius, 280px)) rotate(-360deg);
+  }
+}
+
+.animate-orbit {
+  --orbit-radius: 170px;
+  animation: orbit-mascot 30s linear infinite;
+}
+
+@media (min-width: 768px) {
+  .animate-orbit {
+    --orbit-radius: 290px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .animate-orbit {
+    --orbit-radius: 380px;
+  }
+}
