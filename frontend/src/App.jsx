@@ -6,7 +6,7 @@ import Profile from './views/Profile';
 import Friends from './views/Friends';
 import { LogOut, Trophy, Flame, ShieldAlert, Sparkles } from 'lucide-react';
 
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem('token') || '');
