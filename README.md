@@ -1,135 +1,156 @@
 # 🏎️ DayRace: Gamified Daily Productivity Racing Board
 
-**DayRace** is a full-stack gamified productivity application that transforms the traditional, boring daily checklist into a high-octane racing track. Defend your streak, race against friends, watch your mascot's reactions, and optimize your schedule using AI.
-
-Built with a premium dark-themed cyberpunk aesthetic using **React (Vite) + Tailwind CSS** on the frontend, and **Node.js + Express + MongoDB** on the backend.
+> Turn your to-do list into a race. Beat your streak. Beat your friends. Beat distraction.
 
 ---
 
-## 🎨 Design & Aesthetic Identity
-- **Neon Dark Glassmorphism**: Tailored HSL brand palettes featuring deep purples, vivid oranges, and glowing green/red indicators.
-- **Dynamic Glow Cards**: Interactive dashboard panels utilize soft brand-colored hover glows without disruptive slanting or structural rotations.
-- **Outfit Typography**: Rendered in modern Google Fonts for a clean, premium developer-centric presentation.
+## 📉 The Problem
+
+Productivity isn't dying because people are lazy — it's dying because of **fragmented attention and zero accountability**.
+
+- The average knowledge worker is productive for less than **6 hours of an 8-hour day**, and **79% of workers get distracted within the first hour** of starting a task.
+- Every single interruption costs an average of **23+ minutes** to fully regain deep focus — meaning a handful of pings can quietly erase an entire morning.
+- Workplace distractions alone are estimated to cost the **US economy $650 billion a year** — not from lack of effort, but from lack of structure and follow-through.
+- Most existing productivity apps are just glorified checklists. Checking a box doesn't create accountability — and there's no cost to failing silently, alone, with no one watching.
+
+**The gap isn't tools. It's motivation and accountability.** People don't stick to plans because nothing is at stake and no one else can see whether they followed through.
+
+## 💡 Our Solution: Make the Day a Race
+
+DayRace turns your daily schedule into a **visual race track**. Every task is a checkpoint. Complete it on time, and your racer moves forward. Fail it, and everyone on your leaderboard can see it too.
+
+By combining **AI-powered planning**, **real-time focus tracking**, and **social accountability**, DayRace makes productivity feel like a game you don't want to lose — instead of a checklist you quietly abandon.
 
 ---
 
-## 🚀 Complete Feature Walkthrough
+## 🚀 Features
 
-### 1. 🔑 Gamified Authentication & Session Sync
-- **Secure Password Hashing**: Registration and sign-in layers secured using `bcryptjs` and JSON Web Token (JWT) stateless sessions.
-- **Streak Accountability**: Daily streaks are stored in your profile. Streaks automatically increase when completing a perfect day (105% completion) and reset to zero if any task is failed.
-- **Orbiting Robot Companion**: The login/signup cards feature Glow (the mascot) revolving around the screen in a smooth CSS-orbit container that dynamically adapts radius based on device resolutions.
+### 🔑 Gamified Authentication & Session Sync
+- Secure registration and login with **bcryptjs** password hashing and **JWT** stateless sessions.
+- Persistent daily **streaks** — a perfect day increases your streak, one failed task resets it to zero.
+- Animated orbiting mascot companion on the login/signup screen.
 
-### 2. 🤖 Interactive SVG Mascot Companion ("Glow")
-- **Emotional Expressiveness**: A custom SVG-rendered floating robot face featuring 6 reactive mood states:
-  - `idle`: Friendly blinking eyes, deep-purple glass casing, and a cute orange smile. Used as the main navbar logo.
-  - `sweating`: Nervous yellow eyes and physical sweat drops when working on tasks with active strikes.
-  - `celebrate`: A dancing pink-purple gradient with happy arched eyes when you successfully complete a node.
-  - `failed`: Downturned sad red face and crossed eyes (`X X`) when a task fails.
-  - `eod_success`: Champion golden crown, big happy smile, and sparkling star eyes for completing a perfect day.
-  - `eod_partial`: Shrugging slate-gray face if you completed the day with failed nodes.
+### 🤖 Glow — Your Reactive Mascot Companion
+A custom SVG-rendered robot face that reflects your performance in real time, with 6 distinct emotional states:
+| State | Trigger |
+|---|---|
+| `idle` | Default, calm state |
+| `sweating` | Active task running low on time |
+| `celebrate` | Task completed successfully |
+| `failed` | Task missed or failed |
+| `eod_success` | Perfect day — all tasks completed |
+| `eod_partial` | Day ended with some failures |
 
-### 3. 🪄 AI Task Parser Wizard (Gemini AI Integration)
-- **Natural Language Parsing**: Paste any raw schedule block (e.g. *"React coding at 11am for 45m, lunch at 12:30, gym at 5pm for 1h"*). The backend communicates with Google Gemini to return a structured JSON array of tasks.
-- **Future-Time Picker Constraint**: Start times are automatically verified to prevent scheduling tasks in the past.
-- **Local Fallback Engine**: If the Gemini API key is missing or offline, a local keyword-regex parser acts as a safety gate to parse common tasks (e.g. "gym", "writing", "coding") instantly.
+### 🪄 AI Task Parser (Google Gemini)
+- Paste a raw, unstructured plan (*"React coding at 11am for 45m, lunch at 12:30, gym at 5pm for 1h"*) and Gemini converts it into structured, schedulable tasks.
+- Enforces future-only start times so tasks can't be backdated.
+- **Local fallback parser** kicks in automatically if the AI API is unavailable, so the app never breaks mid-demo.
 
-### 4. 🏎️ Connected Progress Race Track
-- **Visual Race Timeline**: Connects daily tasks sequentially into an interactive roadmap.
-- **Node-Anchored Bouncy Racer**: Instead of a sliding bar, a bouncing racing car emoji (`🏎️`) sits directly underneath the active node circle (scaled relative to screen/sidebar sizes). It turns into a checkered finish flag (`🏁`) once you reach the End-of-Day (EOD) node.
-- **Z-Index Safe Tooltips**: Hovering over race nodes displays detailed cards showing scheduled times, durations, and statuses, with active z-index layers to prevent rendering under surrounding cards.
+### 🏎️ Connected Progress Race Track
+- Tasks are laid out as sequential checkpoints on a race line.
+- A bouncing racer emoji tracks the currently active task and becomes a checkered flag 🏁 at End-of-Day.
+- Hoverable tooltips show task name, scheduled time, duration, and status at a glance.
 
-### 5. ⏱️ Active Task Focus Widget
-- **No Page Redirects**: Focus mode runs in a compact widget docked in the sidebar, allowing you to manage tasks while keeping your primary schedule visible.
-- **Cheat-Proof Target Syncing**: Target timestamps are saved in browser local storage. Refreshing the tab, closing the browser, or losing power will *never* reset the timers—it resumes tracking immediately.
-- **Automatic Failure Policies**:
-  - **5-Minute Start Window**: You must start the task focus session within 5 minutes of its planned start time, or it is automatically failed.
-  - **20-Minute Grace Buffer**: Once the focus timer runs out, you have 20 minutes to click "Complete Task" before it auto-fails.
-- **Timer Extenders**: Click `+5 Min` or `+10 Min` during active sessions to extend the task length in the database.
+### ⏱️ Active Task Focus Widget
+- Runs as a docked sidebar widget — no jarring fullscreen takeover, so your schedule stays visible while you work.
+- **Cheat-proof timer sync**: target timestamps persist in local storage, so refreshing or closing the tab never resets your progress.
+- Automatic accountability rules:
+  - Must start a task within **5 minutes** of its scheduled time, or it auto-fails.
+  - **20-minute grace buffer** after the timer ends to mark a task complete before it auto-fails.
+  - **+5 / +10 minute** extenders for tasks that need more time.
 
-### 6. 👥 Social Network & Leaderboard
-- **Username Search Engine**: Find and query active racers on the database.
-- **Bi-Directional Friends List**: Adding a friend displays their active streak, daily progress track, and today's completions on your dashboard.
-- **Streak-Sorted Leaderboard**: Places you and your friends on a leaderboard ranked in descending order of streaks.
-- **Simulated Competitor Bots**: If you have no friends added, the system seeds 3 simulated bots (`🏎️ RocketRacer`, `🛡️ FocusMaster`, `⚠️ DistractedDan`) that display automated completion updates.
+### 👥 Social Network & Leaderboard
+- Search and add friends by username.
+- Friends' live progress tracks and streaks appear directly on your dashboard.
+- Leaderboard auto-sorts by streak length.
+- If you haven't added friends yet, simulated competitor bots (🏎️ RocketRacer, 🛡️ FocusMaster, ⚠️ DistractedDan) keep the race alive.
 
-### 7. 📊 Profile Statistics & Analytical SVG Charts
-- **Completed vs. Failed Cards**: Lifetime task trackers.
-- **Weekly Performance Bar Chart**: Custom responsive SVG showing completed (green) vs. failed (red) tasks day-by-day with hover labels.
-- **12-Week Focus Heatmap**: A Github-style contribution grid displaying task completions over 84 days. Styled in a custom purple-to-orange brand palette, complete with hover tooltips and z-index elevation.
-- **Scrollable Timeline Logs**: Historical day cards showing the date, final day status, and individual task checklists.
-
----
-
-## 📁 Project Architecture
-
-```
-├── backend/
-│   ├── middleware/
-│   │   └── auth.js            # JWT stateless verification
-│   ├── models/
-│   │   ├── User.js            # User profile data, streak tallies, friends list
-│   │   └── Day.js             # Days collection, chronological tasks, statuses
-│   ├── routes/
-│   │   ├── auth.js            # Login, registration, token verification
-│   │   ├── day.js             # Task start, extend, complete, fail, and EOD endpoints
-│   │   ├── ai.js              # Gemini API integrations and parser fallbacks
-│   │   └── user.js            # Analytical charts queries, search, profile details
-│   └── server.js              # Express API Server bootstrap
-│
-└── frontend/
-    ├── src/
-    │   ├── components/
-    │   │   ├── Dashboard.jsx  # Main feed, focus widget, race track, and leaderboard
-    │   │   └── Mascot.jsx     # Glowing SVG companion Glow with 6 emotional states
-    │   ├── views/
-    │   │   ├── Friends.jsx    # Username search engine & friends feeds
-    │   │   └── Profile.jsx    # 12-week heatmap, weekly SVG charts, and history logs
-    │   ├── App.jsx            # Orbiting mascot landing page, navbar, and core router
-    │   └── main.jsx           # App mount bootstrap
-```
+### 📊 Profile Statistics & Analytics
+- Lifetime completed vs. failed task counters.
+- Custom SVG **weekly bar chart** (completed vs. failed, day-by-day).
+- **12-week GitHub-style heatmap** of daily completions.
+- Scrollable historical log of past days with full task breakdowns.
 
 ---
 
 ## 🛠️ Technology Stack
-- **Frontend**: React (Vite), Tailwind CSS, Axios, Lucide React (Icons).
-- **Backend**: Node.js, Express, MongoDB Atlas (Mongoose ODM), JWT, BcryptJS.
-- **AI Engine**: Google Gemini API via OpenAI-compatible endpoints.
+
+**Frontend:** React (Vite), Tailwind CSS, Axios, Lucide React
+**Backend:** Node.js, Express, MongoDB Atlas (Mongoose), JWT, bcryptjs
+**AI Engine:** Google Gemini API
 
 ---
 
-## 🚀 Installation & Local Setup
+## 📁 Project Structure
 
-### 1. Prerequisites
-- Install [Node.js](https://nodejs.org/) (v16+ recommended).
-- Set up a local MongoDB instance or a [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) cluster.
+```
+├── backend/
+│   ├── middleware/
+│   │   └── auth.js            # JWT verification
+│   ├── models/
+│   │   ├── User.js            # Profile, streaks, friends list
+│   │   └── Day.js             # Daily task documents & statuses
+│   ├── routes/
+│   │   ├── auth.js            # Login / registration
+│   │   ├── day.js             # Task start / extend / complete / fail / EOD
+│   │   ├── ai.js              # Gemini parsing + fallback engine
+│   │   └── user.js            # Search, friends, stats, history
+│   └── server.js              # Express bootstrap
+│
+└── frontend/
+    ├── src/
+    │   ├── components/
+    │   │   ├── Dashboard.jsx  # Race track, focus widget, leaderboard
+    │   │   └── Mascot.jsx     # Glow — reactive SVG companion
+    │   ├── views/
+    │   │   ├── Friends.jsx    # Search & friend feeds
+    │   │   └── Profile.jsx    # Charts, heatmap, history
+    │   ├── App.jsx            # Router, navbar, landing page
+    │   └── main.jsx           # App entry point
+```
 
-### 2. Clone and Setup Environment Variables
-Create a `.env` file inside the `backend/` directory:
-```env
+---
+
+## ⚙️ Setup & Installation
+
+**Prerequisites:** Node.js v16+, MongoDB Atlas cluster (or local MongoDB), Google Gemini API key.
+
+**1. Clone the repo**
+```bash
+git clone https://github.com/Saran0605/DayRace.git
+cd DayRace
+```
+
+**2. Configure environment variables**
+
+Create a `.env` file inside `backend/`:
+```
 PORT=5000
 MONGODB_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_signing_key
 GEMINI_API_KEY=your_google_ai_studio_api_key
 ```
 
-### 3. Install Dependencies
+**3. Install dependencies**
 ```bash
-# Install backend dependencies
-cd backend
-npm install
-
-# Install frontend dependencies
-cd ../frontend
-npm install
+cd backend && npm install
+cd ../frontend && npm install
 ```
 
-### 4. Start the Application
+**4. Run the app**
 ```bash
-# In the backend directory
-npm run dev
+# Terminal 1 — backend
+cd backend && npm run dev
 
-# In the frontend directory
-npm run dev
+# Terminal 2 — frontend
+cd frontend && npm run dev
 ```
-Open [http://localhost:5173/](http://localhost:5173/) in your browser to start racing!
+
+Open **http://localhost:5173** and start racing 🏁
+
+---
+
+## 🔗 Live Demo
+
+**Deployed App:** [day-race.vercel.app](https://day-race.vercel.app/)
+**GitHub Repo:** [github.com/Saran0605/DayRace](https://github.com/Saran0605/DayRace)
